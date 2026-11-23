@@ -253,25 +253,19 @@ claude mcp add --transport http comesh https://<portal>/mcp \
   --header "Authorization: Bearer gpu_..."
 ```
 
-**Claude Desktop** kann in der Konnektor-Oberflaeche keine eigenen Kopfzeilen senden. Dort geht es
-ueber das Hilfspaket `mcp-remote` (Voraussetzung: Node.js) in `claude_desktop_config.json`:
+**Claude Desktop** (ebenso claude.ai und Cowork): Einstellungen → Konnektoren → Hinzufuegen →
+benutzerdefinierter Konnektor (Web). Name eintragen, die Adresse der Instanz einfuegen, auf
+„Weiter", Anmeldung **Kein Anmelden**, dann unter **Request header** die Kopfzeile
+`Authorization: Bearer <dein Konto-Schluessel>` eintragen und hinzufuegen.
 
-```json
-{
-  "mcpServers": {
-    "comesh": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://<portal>/mcp", "--header", "Authorization:${AUTH_HEADER}"],
-      "env": { "AUTH_HEADER": "Bearer gpu_..." }
-    }
-  }
-}
-```
+Keine Datei, kein Node.js. Jeder meldet sich mit **seinem eigenen** Schluessel an; ein gemeinsamer
+Schluessel wuerde Guthaben, Rechte und Abrechnung teilen. Die Verbindung kommt aus der
+Anthropic-Cloud, die Adresse muss deshalb oeffentlich auf Port 443 erreichbar sein.
 
-Das fehlende Leerzeichen nach `Authorization:` ist Absicht — `mcp-remote` stolpert unter Windows
-darueber; das Leerzeichen steckt in der Umgebungsvariable. Beide Varianten stehen fertig zum
-Kopieren im Portal unter **Agent** („Claude als MCP-Werkzeugserver"), mit der Adresse der eigenen
-Instanz.
+Nur fuer Clients **ohne** Konnektor-Oberflaeche gibt es den Umweg ueber das Hilfspaket
+`mcp-remote` (Voraussetzung: Node.js) in `claude_desktop_config.json`; das fehlende Leerzeichen
+nach dem Kopfzeilennamen ist dort Absicht. Alle Varianten stehen fertig zum Kopieren im Portal
+unter **Agent** („Claude als MCP-Werkzeugserver"), mit der Adresse der eigenen Instanz.
 
 Werkzeuge: `list_models` (was das Konto nutzen darf), `ask` (Frage an ein Modell, optional mit
 `model`, `system`, `max_tokens`) und `whoami` (Konto, Rolle, Freigaben). Jeder Aufruf geht ueber

@@ -4218,10 +4218,10 @@ window.GP_I18N = {
    "fr": "Claude comme serveur d'outils MCP"
   },
   "mcp-hilfe": {
-   "en": "No download, no local installation: Claude connects to this portal URL and uses the tools list_models, ask and whoami. Sign in with your account key.",
-   "de": "Kein Download, keine lokale Installation: Claude verbindet sich mit dieser Portal-Adresse und nutzt die Werkzeuge list_models, ask und whoami. Anmeldung mit deinem Konto-Schlüssel.",
-   "es": "Sin descarga ni instalación local: Claude se conecta a esta dirección del portal y usa las herramientas list_models, ask y whoami. Inicia sesión con la clave de tu cuenta.",
-   "fr": "Aucun téléchargement, aucune installation locale : Claude se connecte à cette adresse du portail et utilise les outils list_models, ask et whoami. Connexion avec la clé de votre compte."
+   "en": "No download, no local installation: Claude connects to this address and uses the tools list_models, ask and whoami. Everyone signs in with their own account key.",
+   "de": "Kein Download, keine lokale Installation: Claude verbindet sich mit dieser Adresse und nutzt die Werkzeuge list_models, ask und whoami. Jeder meldet sich mit seinem eigenen Konto-Schlüssel an.",
+   "es": "Sin descarga ni instalación local: Claude se conecta a esta dirección y usa las herramientas list_models, ask y whoami. Cada persona inicia sesión con su propia clave de cuenta.",
+   "fr": "Aucun téléchargement, aucune installation locale : Claude se connecte à cette adresse et utilise les outils list_models, ask et whoami. Chacun se connecte avec sa propre clé de compte."
   },
   "mcp-kopieren": {
    "en": "Copy",
@@ -4235,6 +4235,24 @@ window.GP_I18N = {
    "es": "MCP",
    "fr": "MCP"
   },
+  "mcp-desktop-url-titel": {
+   "en": "Claude Desktop, claude.ai and Cowork",
+   "de": "Claude Desktop, claude.ai und Cowork",
+   "es": "Claude Desktop, claude.ai y Cowork",
+   "fr": "Claude Desktop, claude.ai et Cowork"
+  },
+  "mcp-url-titel": {
+   "en": "MCP server address",
+   "de": "MCP-Server-Adresse",
+   "es": "Dirección del servidor MCP",
+   "fr": "Adresse du serveur MCP"
+  },
+  "mcp-desktop-schritte": {
+   "en": "1. Settings → Connectors → Add → custom connector (Web).\n2. Enter a name and paste the address above, then Continue.\n3. Authentication: choose \"No sign in\".\n4. Request header: name Authorization, value Bearer <your account key>.\n5. Add. Claude connects from Anthropic's cloud, so the address must be publicly reachable on port 443.",
+   "de": "1. Einstellungen → Konnektoren → Hinzufügen → benutzerdefinierter Konnektor (Web).\n2. Namen eintragen, die Adresse oben einfügen, dann auf „Weiter\".\n3. Anmeldung: „Kein Anmelden\" wählen.\n4. Request header: Name Authorization, Wert Bearer <dein Konto-Schlüssel>.\n5. Hinzufügen. Claude verbindet sich aus der Anthropic-Cloud — die Adresse muss öffentlich auf Port 443 erreichbar sein.",
+   "es": "1. Ajustes → Conectores → Añadir → conector propio (Web).\n2. Introducir un nombre, pegar la dirección de arriba y pulsar Continuar.\n3. Autenticación: elegir \"Sin inicio de sesión\".\n4. Request header: nombre Authorization, valor Bearer <tu clave de cuenta>.\n5. Añadir. Claude se conecta desde la nube de Anthropic, así que la dirección debe ser accesible públicamente en el puerto 443.",
+   "fr": "1. Réglages → Connecteurs → Ajouter → connecteur personnalisé (Web).\n2. Saisir un nom, coller l'adresse ci-dessus, puis Continuer.\n3. Authentification : choisir « Aucune connexion ».\n4. Request header : nom Authorization, valeur Bearer <votre clé de compte>.\n5. Ajouter. Claude se connecte depuis le cloud d'Anthropic : l'adresse doit être accessible publiquement sur le port 443."
+  },
   "mcp-code-titel": {
    "en": "Claude Code (CLI)",
    "de": "Claude Code (Kommandozeile)",
@@ -4242,22 +4260,22 @@ window.GP_I18N = {
    "fr": "Claude Code (CLI)"
   },
   "mcp-desktop-titel": {
-   "en": "Claude Desktop (config file)",
-   "de": "Claude Desktop (Konfigurationsdatei)",
-   "es": "Claude Desktop (archivo de configuración)",
-   "fr": "Claude Desktop (fichier de configuration)"
+   "en": "Only for clients without connector support (config file)",
+   "de": "Nur für Clients ohne Konnektor-Unterstützung (Konfigurationsdatei)",
+   "es": "Solo para clientes sin soporte de conectores (archivo de configuración)",
+   "fr": "Uniquement pour les clients sans prise en charge des connecteurs (fichier de configuration)"
   },
   "mcp-desktop-hilfe": {
-   "en": "Desktop connectors cannot send their own Authorization header, so the helper mcp-remote bridges to this endpoint. Node.js must be installed. Paste the block into claude_desktop_config.json (Settings -> Developer -> Edit Config) and restart Claude completely.",
-   "de": "Desktop-Konnektoren können keine eigene Authorization-Kopfzeile senden; das Hilfspaket mcp-remote überbrückt deshalb zu diesem Endpunkt. Node.js muss installiert sein. Den Block in claude_desktop_config.json eintragen (Einstellungen → Developer → Edit Config) und Claude komplett neu starten.",
-   "es": "Los conectores de Desktop no pueden enviar su propia cabecera Authorization, por eso el ayudante mcp-remote conecta con este endpoint. Node.js debe estar instalado. Pegar el bloque en claude_desktop_config.json (Ajustes → Developer → Edit Config) y reiniciar Claude por completo.",
-   "fr": "Les connecteurs de Desktop ne peuvent pas envoyer leur propre en-tête Authorization ; l'assistant mcp-remote fait donc le lien avec ce point d'accès. Node.js doit être installé. Coller le bloc dans claude_desktop_config.json (Réglages → Developer → Edit Config) et redémarrer Claude complètement."
+   "en": "Clients that cannot take an address with their own header need the mcp-remote helper; Node.js must be installed. Paste the block into claude_desktop_config.json (Settings → Developer → Edit Config) and restart Claude completely.",
+   "de": "Clients, die keine Adresse mit eigener Kopfzeile annehmen, brauchen das Hilfspaket mcp-remote; Node.js muss installiert sein. Den Block in claude_desktop_config.json eintragen (Einstellungen → Developer → Edit Config) und Claude komplett neu starten.",
+   "es": "Los clientes que no aceptan una dirección con cabecera propia necesitan el ayudante mcp-remote; Node.js debe estar instalado. Pegar el bloque en claude_desktop_config.json (Ajustes → Developer → Edit Config) y reiniciar Claude por completo.",
+   "fr": "Les clients qui n'acceptent pas d'adresse avec en-tête propre ont besoin de l'assistant mcp-remote ; Node.js doit être installé. Coller le bloc dans claude_desktop_config.json (Réglages → Developer → Edit Config) et redémarrer Claude complètement."
   },
   "mcp-schluessel-hinweis": {
-   "en": "Replace the placeholder with your account key from the profile page.",
-   "de": "Platzhalter durch deinen Konto-Schlüssel aus dem Profil ersetzen.",
-   "es": "Sustituir el marcador por la clave de tu cuenta de la página de perfil.",
-   "fr": "Remplacer le texte par la clé de votre compte depuis la page de profil."
+   "en": "Every user signs in with their own account key (profile page). A shared key shares credits, permissions and billing — do not pass it on.",
+   "de": "Jeder Nutzer meldet sich mit seinem eigenen Konto-Schlüssel an (Profilseite). Ein gemeinsamer Schlüssel teilt Guthaben, Rechte und Abrechnung — nicht weitergeben.",
+   "es": "Cada persona inicia sesión con su propia clave de cuenta (página de perfil). Una clave compartida comparte saldo, permisos y facturación: no la reenvíes.",
+   "fr": "Chaque personne se connecte avec sa propre clé de compte (page de profil). Une clé partagée partage crédits, droits et facturation — ne la transmettez pas."
   },
   "alias-ziele-titel": {
    "en": "Which model each Claude name uses",

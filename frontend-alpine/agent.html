@@ -44,19 +44,28 @@
         <!-- Der Befehl wird aus der Portal-Adresse gebaut (/v1/portal-info), damit er auf jeder
              Instanz stimmt - dieselbe Mechanik wie bei den Installationsbefehlen. -->
         <div class="grid-2 mt-2" style="display:grid;grid-template-columns:1fr;gap:14px">
+          <!-- Der kurze Weg: Claude Desktop und claude.ai nehmen eine Adresse und schicken eine
+               feste Kopfzeile mit. Kein Node.js, keine Konfigurationsdatei. -->
+          <div>
+            <div class="label" data-i18n="mcp-desktop-url-titel">Claude Desktop, claude.ai und Cowork</div>
+            <div class="label mt-2" data-i18n="mcp-url-titel">MCP-Server-Adresse</div>
+            <pre id="mcp-url" class="mono" style="white-space:pre-wrap;word-break:break-all">…</pre>
+            <button class="btn-ghost btn-sm" id="mcp-url-kopieren" data-i18n="mcp-kopieren">Kopieren</button>
+            <p class="hint" id="mcp-desktop-schritte" data-i18n="mcp-desktop-schritte" style="white-space:pre-line">…</p>
+            <p class="hint" data-i18n="mcp-schluessel-hinweis">Jeder Nutzer meldet sich mit seinem eigenen Konto-Schlüssel an.</p>
+          </div>
           <div>
             <div class="label" data-i18n="mcp-code-titel">Claude Code (Kommandozeile)</div>
             <pre id="mcp-befehl" class="mono" style="white-space:pre-wrap;word-break:break-all">…</pre>
             <button class="btn-ghost btn-sm" id="mcp-kopieren" data-i18n="mcp-kopieren">Kopieren</button>
           </div>
-          <div>
-            <div class="label" data-i18n="mcp-desktop-titel">Claude Desktop (Konfigurationsdatei)</div>
-            <p class="hint" data-i18n="mcp-desktop-hilfe">Desktop-Konnektoren können keine eigene Authorization-Kopfzeile senden; das Hilfspaket mcp-remote überbrückt deshalb zu diesem Endpunkt. Node.js muss installiert sein. Den Block in claude_desktop_config.json eintragen (Einstellungen → Developer → Edit Config) und Claude komplett neu starten.</p>
+          <details>
+            <summary class="label" data-i18n="mcp-desktop-titel">Nur für Clients ohne Konnektor-Unterstützung (Konfigurationsdatei)</summary>
+            <p class="hint" data-i18n="mcp-desktop-hilfe">Clients, die keine Adresse mit eigener Kopfzeile annehmen, brauchen das Hilfspaket mcp-remote; Node.js muss installiert sein.</p>
             <pre id="mcp-desktop-config" class="mono" style="white-space:pre-wrap;word-break:break-all">…</pre>
             <button class="btn-ghost btn-sm" id="mcp-desktop-kopieren" data-i18n="mcp-kopieren">Kopieren</button>
-            <p class="hint" data-i18n="mcp-schluessel-hinweis">Platzhalter durch deinen Konto-Schlüssel aus dem Profil ersetzen.</p>
-          </div>
-        </div></p>
+          </details>
+        </div>
       </div>
 
       <details id="agent-alias-tabelle" class="mt-2" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px" hidden>
@@ -160,13 +169,18 @@ docker build -t gpu-pool-node-agent .</code></pre>
         const d = await r.json();
         const basis = (d.base_url || "").replace(/\/$/, "");
         if (!basis) return;
+
+        /* Die Adresse ist der kurze Weg (Desktop, claude.ai, Cowork): der Konnektor schickt die
+           Kopfzeile selbst, die Datei mit mcp-remote bleibt der Notnagel. */
+        const adresse = document.getElementById("mcp-url");
+        if (adresse) adresse.textContent = basis + "/mcp";
         ziel.textContent =
           "claude mcp add --transport http comesh " + basis + "/mcp \\\n" +
           '  --header "Authorization: Bearer <DEIN-KONTO-SCHLUESSEL>"';
 
-        /* Claude Desktop: die Konnektor-Oberflaeche kann keine eigenen Kopfzeilen senden,
-           deshalb der Umweg ueber mcp-remote. Das Leerzeichen nach "Authorization:" fehlt
-           absichtlich - mcp-remote stolpert unter Windows darueber; es steckt in der Variable. */
+        /* Notnagel fuer Clients ohne Konnektor-Oberflaeche: mcp-remote. Das Leerzeichen nach
+           "Authorization:" fehlt absichtlich - mcp-remote stolpert unter Windows darueber; es
+           steckt in der Variable AUTH_HEADER. */
         const desktop = document.getElementById("mcp-desktop-config");
         if (desktop) {
           desktop.textContent = JSON.stringify({
@@ -191,6 +205,7 @@ docker build -t gpu-pool-node-agent .</code></pre>
         };
         kopieren("mcp-kopieren", ziel);
         kopieren("mcp-desktop-kopieren", desktop);
+        kopieren("mcp-url-kopieren", adresse);
       } catch (e) { /* still */ }
     })();
   </script>

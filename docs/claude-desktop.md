@@ -201,34 +201,43 @@ Werkzeuge: `list_models` (was dieses Konto nutzen darf), `ask` (Frage an ein Mod
 (Konto, Rolle, Freigaben). Jeder Aufruf geht ueber denselben Weg wie die API — Whitelist, Guthaben
 und Rate-Limit gelten unveraendert.
 
-### Claude Desktop: why not just the connector URL
+### Claude Desktop: address plus request header
 
-Desktop connectors cannot send their own `Authorization` header, so a plain URL is not enough for
-an authenticated endpoint. The usual bridge is `mcp-remote`:
+The connector UI takes the address **and** a fixed header — no file, no Node.js:
 
-```json
-{
-  "mcpServers": {
-    "comesh": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://<your-portal>/mcp", "--header", "Authorization:${AUTH_HEADER}"],
-      "env": { "AUTH_HEADER": "Bearer gpu_..." }
-    }
-  }
-}
-```
+1. Settings → Connectors → Add → custom connector (Web).
+2. Name `CoMesh`, address `https://<your-portal>/mcp`, then Continue.
+3. Authentication: **No sign in**.
+4. Request header: name `Authorization`, value `Bearer <your account key>`.
+5. Add.
 
-Node.js is required. The missing space after `Authorization:` is intentional — `mcp-remote` chokes
-on it on Windows; the space lives in the environment variable instead. The portal page shows both
-variants ready to copy.
+Connections originate from Anthropic's cloud, not from your machine, so the address must be
+publicly reachable on port 443 — a LAN name or a VPN address will not work. Every user signs in
+with their own account key; a shared key would share credits, permissions and billing.
 
-### Claude Desktop: warum nicht einfach die Konnektor-URL
+The `mcp-remote` block in the portal is only for clients that cannot take a header (Node.js
+required). The missing space after the header name is intentional — `mcp-remote` chokes on it on
+Windows; the space lives in the environment variable instead.
 
-Desktop-Konnektoren koennen keine eigene `Authorization`-Kopfzeile senden, eine blosse URL reicht
-bei einem geschuetzten Endpunkt also nicht. Der uebliche Weg ist `mcp-remote` (siehe Block oben);
-Node.js ist Voraussetzung. Das fehlende Leerzeichen nach `Authorization:` ist Absicht — mcp-remote
-stolpert unter Windows darueber, das Leerzeichen steckt in der Umgebungsvariable. Beide Varianten
-stehen fertig zum Kopieren im Portal.
+### Claude Desktop: Adresse plus Kopfzeile
+
+Die Konnektor-Oberflaeche nimmt die Adresse **und** eine feste Kopfzeile — keine Datei, kein
+Node.js:
+
+1. Einstellungen → Konnektoren → Hinzufuegen → benutzerdefinierter Konnektor (Web).
+2. Name `CoMesh`, Adresse `https://<dein-portal>/mcp`, dann auf „Weiter".
+3. Anmeldung: **Kein Anmelden**.
+4. Request header: Name `Authorization`, Wert `Bearer <dein Konto-Schluessel>`.
+5. Hinzufuegen.
+
+Die Verbindung kommt aus der Anthropic-Cloud, nicht von deinem Rechner — die Adresse muss
+oeffentlich auf Port 443 erreichbar sein. Ein LAN-Name oder eine VPN-Adresse funktioniert nicht.
+Jeder meldet sich mit seinem eigenen Konto-Schluessel an; ein gemeinsamer Schluessel wuerde
+Guthaben, Rechte und Abrechnung teilen.
+
+Der Block mit `mcp-remote` im Portal gilt nur fuer Clients, die keine Kopfzeile annehmen koennen
+(Node.js noetig). Das fehlende Leerzeichen nach dem Kopfzeilennamen ist Absicht — mcp-remote
+stolpert unter Windows darueber, das Leerzeichen steckt in der Umgebungsvariable.
 
 ## One model per Claude name
 

@@ -1,3 +1,20 @@
+## 0.6.49
+
+**MCP-Anleitung im Portal richtig herum.** Die Karte „Claude als MCP-Werkzeugserver“ zeigte die
+Konfigurationsdatei mit `mcp-remote` als Weg für Claude Desktop. Seit die Konnektor-Oberfläche
+eigene Kopfzeilen mitschickt, ist das der Notnagel, nicht der Weg:
+
+- **Claude Desktop, claude.ai und Cowork**: Konnektor per Adresse, Anmeldung „Kein Anmelden“,
+  Request header `Authorization: Bearer <eigener Konto-Schlüssel>` — ohne Node.js, ohne Datei.
+  Die Karte nennt die fünf Schritte und die Adresse mit eigenem Kopierknopf.
+- **Claude Code**: der Befehl `claude mcp add --transport http comesh …` (unverändert).
+- **Konfigurationsdatei** (`mcp-remote`): eingeklappt und als „nur für Clients ohne
+  Konnektor-Unterstützung“ benannt.
+- Hinweis neu: **jeder meldet sich mit seinem eigenen Schlüssel an** — ein gemeinsamer Schlüssel
+  teilt Guthaben, Rechte und Abrechnung. Ausserdem: Claude verbindet sich aus der Anthropic-Cloud,
+  die Adresse muss öffentlich auf 443 erreichbar sein.
+- Alle Texte in vier Sprachen, i18n-Gate PASS (871 Schlüssel, 0 Fundstellen).
+
 ## 0.6.48
 
 ### Doku
