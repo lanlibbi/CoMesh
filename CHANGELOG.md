@@ -1,3 +1,26 @@
+## 0.6.50
+
+**Autostart-Aufgabe wurde nach 72 Stunden stillschweigend beendet.** `schtasks.exe /Create` setzt
+ohne ausdrueckliche Angabe ein `ExecutionTimeLimit` von **PT72H**; `/SC ONLOGON` aendert daran
+nichts, und `schtasks /Change` hat keinen Parameter dafuer. Wer den Agenten laenger als drei Tage
+laufen liess, fand ihn danach einfach nicht mehr vor — ohne Fehlermeldung.
+
+Betroffen waren drei Installer: `install-from-source.ps1`, `install.ps1` und
+`node-agent/install.ps1`. Alle drei legen die Aufgabe jetzt ueber die neue Funktion `New-AgentTask`
+an, in dieser Reihenfolge:
+
+1. `Register-ScheduledTask` mit `-ExecutionTimeLimit (New-TimeSpan -Seconds 0)` (= PT0S),
+2. Aufgaben-XML mit `<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>` ueber `schtasks /Create /XML`,
+3. zuletzt das alte `schtasks /Create` — **mit ausdruecklicher Warnung**, dass das 72-Stunden-Limit
+   gilt, samt Anleitung, wie man es in der Aufgabenplanung von Hand entfernt.
+
+Nach jedem Weg wird das Limit zurueckgelesen und im Installationsprotokoll ausgegeben
+(`Laufzeitlimit PT0S`), damit man am Log sieht, welcher Weg gegriffen hat.
+
+Belegt: Parser-Pruefung aller drei Skripte (PowerShell 7.4), Logikpruefung mit Attrappen fuer alle
+vier Wege (Register, XML, nur schtasks, alles scheitert) — 12 von 12 Pruefungen bestanden; Gegenprobe
+gegen die vorige Fassung findet `New-AgentTask` nicht und ist damit erwartbar rot.
+
 ## 0.6.49
 
 **MCP-Anleitung im Portal richtig herum.** Die Karte „Claude als MCP-Werkzeugserver“ zeigte die

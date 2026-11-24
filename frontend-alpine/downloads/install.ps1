@@ -1,4 +1,4 @@
-# Fassung: 2026-11-18a -- reines ASCII (PowerShell 5.1 ohne BOM liest sonst Buchstabensalat)
+# Fassung: 2026-11-24a -- reines ASCII; Autostart ohne 72-Stunden-Limit
 <#
 .SYNOPSIS
     CoMesh Node-Agent - Installation mit einem Befehl unter Windows.
@@ -426,6 +426,112 @@ Remove-Item Env:\COMESH_AGENT_ENV -ErrorAction SilentlyContinue
 if (-not $checkOk) { Write-Warn "Selbsttest meldet eine unvollstaendige Konfiguration. Die Aufgabe wird trotzdem eingerichtet." }
 
 # ---------------------------------------------------------------------------
+# Autostart-Aufgabe ohne 72-Stunden-Limit
+# ---------------------------------------------------------------------------
+# schtasks.exe /Create setzt ohne ausdrueckliche Angabe ein ExecutionTimeLimit von PT72H.
+# Windows beendet die Aufgabe dann nach drei Tagen Laufzeit - unabhaengig davon, wie sie
+# gestartet wurde (/SC ONLOGON hilft nicht, und schtasks /Change kennt keinen Parameter
+# dafuer). Ein Agent, der laenger laeuft, verschwindet also still.
+#
+# Deshalb in dieser Reihenfolge:
+#   1. Register-ScheduledTask mit -ExecutionTimeLimit 0 (entspricht PT0S = unbegrenzt),
+#   2. Aufgaben-XML mit <ExecutionTimeLimit>PT0S</ExecutionTimeLimit> ueber schtasks /XML,
+#   3. das alte schtasks /Create - aber mit Warnung, dass das 72-Stunden-Limit gilt.
+function Get-AgentTaskLimit {
+    param([string]$Name)
+    try {
+        $t = Get-ScheduledTask -TaskName $Name -ErrorAction Stop
+        return [string]$t.Settings.ExecutionTimeLimit
+    } catch {
+        return $null
+    }
+}
+
+function New-AgentTask {
+    param(
+        [Parameter(Mandatory = $true)][string]$TaskName,
+        [Parameter(Mandatory = $true)][string]$Execute,
+        [string]$Argument = "",
+        [string]$WorkingDirectory = ""
+    )
+
+    $benutzer = $env:USERNAME
+
+    # --- Weg 1: Register-ScheduledTask, Limit direkt auf unbegrenzt ---
+    try {
+        $aktionsParameter = @{ Execute = $Execute }
+        if ($Argument) { $aktionsParameter["Argument"] = $Argument }
+        if ($WorkingDirectory) { $aktionsParameter["WorkingDirectory"] = $WorkingDirectory }
+        $aktion = New-ScheduledTaskAction @aktionsParameter
+        $ausloeser = New-ScheduledTaskTrigger -AtLogOn -User $benutzer
+        $einstellungen = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries `
+            -DontStopIfGoingOnBatteries -StartWhenAvailable `
+            -ExecutionTimeLimit (New-TimeSpan -Seconds 0)
+        $konto = New-ScheduledTaskPrincipal -UserId $benutzer -LogonType Interactive -RunLevel Limited
+        Register-ScheduledTask -TaskName $TaskName -Action $aktion -Trigger $ausloeser `
+            -Settings $einstellungen -Principal $konto -Force -ErrorAction Stop | Out-Null
+        $limit = Get-AgentTaskLimit -Name $TaskName
+        Write-Ok ("Autostart: Aufgabe '" + $TaskName + "' bei Anmeldung, Laufzeitlimit " + $limit + ".")
+        return $true
+    } catch {
+        Write-Warn ("Register-ScheduledTask nicht moeglich: " + $_.Exception.Message)
+    }
+
+    # --- Weg 2: Aufgaben-XML mit PT0S ---
+    try {
+        $esc = { param($t) [System.Security.SecurityElement]::Escape($t) }
+        $wd = ""
+        if ($WorkingDirectory) {
+            $wd = "<WorkingDirectory>" + (& $esc $WorkingDirectory) + "</WorkingDirectory>"
+        }
+        $xml = @"
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.4" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo><Description>CoMesh Agent</Description></RegistrationInfo>
+  <Triggers><LogonTrigger><Enabled>true</Enabled><UserId>$(& $esc $benutzer)</UserId></LogonTrigger></Triggers>
+  <Principals><Principal id="Author"><UserId>$(& $esc $benutzer)</UserId><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Enabled>true</Enabled>
+  </Settings>
+  <Actions Context="Author"><Exec><Command>$(& $esc $Execute)</Command><Arguments>$(& $esc $Argument)</Arguments>$wd</Exec></Actions>
+</Task>
+"@
+        $pfad = Join-Path $env:TEMP ("comesh-task-" + [guid]::NewGuid().ToString("N") + ".xml")
+        Set-Content -LiteralPath $pfad -Value $xml -Encoding Unicode -Force
+        & schtasks.exe /Create /TN "$TaskName" /XML "$pfad" /F 2>&1 | Out-Null
+        $code = $LASTEXITCODE
+        Remove-Item -LiteralPath $pfad -Force -ErrorAction SilentlyContinue
+        if ($code -eq 0) {
+            $limit = Get-AgentTaskLimit -Name $TaskName
+            Write-Ok ("Autostart: Aufgabe '" + $TaskName + "' aus XML, Laufzeitlimit " + $limit + ".")
+            return $true
+        }
+        Write-Warn ("Aufgaben-XML wurde abgelehnt (schtasks Exitcode " + $code + ").")
+    } catch {
+        Write-Warn ("Aufgaben-XML nicht moeglich: " + $_.Exception.Message)
+    }
+
+    # --- Weg 3: altes schtasks - funktioniert, hat aber das 72-Stunden-Limit ---
+    $befehl = '"' + $Execute + '"'
+    if ($Argument) { $befehl = $befehl + " " + $Argument }
+    & schtasks.exe /Create /TN "$TaskName" /TR $befehl /SC ONLOGON /RL LIMITED /F 2>&1 | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        Write-Warn ("Achtung: Aufgabe '" + $TaskName + "' angelegt, aber Windows beendet sie nach " +
+            "72 Stunden Laufzeit. Abhilfe von Hand: Aufgabenplanung oeffnen, Aufgabe bearbeiten, " +
+            "Registerkarte 'Einstellungen', Haekchen bei 'Task nach folgender Zeit beenden' entfernen.")
+        return $true
+    }
+    Write-Warn ("Aufgabenplanung verweigert '" + $TaskName + "' (Exitcode " + $LASTEXITCODE + ").")
+    return $false
+}
+
+# ---------------------------------------------------------------------------
 # 5. Aufgabe in der Aufgabenplanung (ohne Adminrechte)
 # ---------------------------------------------------------------------------
 Write-Step "Autostart"
@@ -434,8 +540,8 @@ Write-Step "Autostart"
 # "C:\Users\Vorname Nachname\..." Leerzeichen enthalten kann.
 $taskRun = '"{0}"' -f $Exe
 $autostart = ""
-& schtasks.exe /Create /F /SC ONLOGON /TN $TaskName /TR $taskRun 2>&1 | Out-Null
-if ($LASTEXITCODE -eq 0) {
+$angelegt = New-AgentTask -TaskName $TaskName -Execute $Exe
+if ($angelegt) {
     $autostart = "Aufgabenplanung ($TaskName)"
     & schtasks.exe /Run /TN $TaskName 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) {
