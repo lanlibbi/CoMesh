@@ -1,3 +1,20 @@
+## 0.6.51
+
+**Ein Node-Agent ohne Netzwerk galt als gesund.** Am 25.11.2026 stand die Node 32 Stunden lang
+offline im Portal, waehrend `docker ps` "Up (healthy)" meldete. Die Ursache war kein Fehler im
+Agenten, sondern ein Container ohne Netzwerkschnittstelle (`NetworkSettings.Networks` leer),
+entstanden bei einem Neustart waehrend eines Netzwerkausfalls: der Agent konnte `api` nicht mehr
+aufloesen und sendete keinen Heartbeat mehr. Die Healthcheck-Pruefung fragte nur
+`http://127.0.0.1:<AGENT_PORT>/health` ab — den eigenen Loopback, der auch ohne Netz antwortet.
+
+- Der Healthcheck des `node-agent` prueft jetzt zusaetzlich `http://api:8000/health`. Ein fehlendes
+  Netz, ein kaputter Resolver oder eine nicht erreichbare API erscheinen damit als `unhealthy`,
+  statt still zu bleiben.
+- Die drei `image:`-Zeilen trugen den Ersatzwert `0.6.26`. Ein `docker compose up` ohne
+  `COMESH_VERSION` — also jeder Aufruf ausserhalb von `scripts/deploy.sh` — baute damit ein falsch
+  benanntes Image: Code 0.6.50, Etikett 0.6.26. Ohne gesetzte Variable bricht Compose jetzt mit
+  einem Hinweis auf `scripts/deploy.sh` ab, statt ein Etikett zu erfinden.
+
 ## 0.6.50
 
 **Autostart-Aufgabe wurde nach 72 Stunden stillschweigend beendet.** `schtasks.exe /Create` setzt
